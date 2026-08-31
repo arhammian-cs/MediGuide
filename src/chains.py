@@ -15,14 +15,54 @@ from src.prompts import (
 # CREATE LLM
 # ============================================================
 
-def create_llm():
+from langchain_openai import ChatOpenAI
+from langchain.chains import LLMChain
 
-    llm = ChatOpenAI(
+from src.config import (
+    MODEL_NAME,
+    TEMPERATURE
+)
+
+from src.prompts import (
+    chat_prompt_template,
+    narrative_chat_template
+)
+
+
+def create_llm(api_key):
+
+    return ChatOpenAI(
         model=MODEL_NAME,
-        temperature=TEMPERATURE
+        temperature=TEMPERATURE,
+        api_key=api_key
     )
 
-    return llm
+
+def create_assessment_chain(api_key):
+
+    llm = create_llm(api_key)
+
+    return LLMChain(
+        llm=llm,
+        prompt=chat_prompt_template
+    )
+
+
+def stream_narrative(
+    llm,
+    assessment,
+    language
+):
+
+    messages = narrative_chat_template.format_messages(
+        assessment=assessment,
+        language=language
+    )
+
+    for chunk in llm.stream(messages):
+
+        if chunk.content:
+            yield chunk.content
 
 
 # ============================================================

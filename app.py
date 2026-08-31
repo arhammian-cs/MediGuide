@@ -46,6 +46,68 @@ st.set_page_config(
     page_icon="🩺",
     layout="wide"
 )
+st.set_page_config(
+    page_title="MediGuide AI",
+    page_icon="🩺",
+    layout="wide"
+)
+
+
+# ============================================================
+# API KEY GATE
+# ============================================================
+
+if "api_key" not in st.session_state:
+    st.session_state.api_key = ""
+
+
+if not st.session_state.api_key:
+
+    st.title("🩺 MediGuide AI")
+
+    st.subheader("🔐 OpenAI API Key Required")
+
+    st.info(
+        "Please enter your OpenAI API key to continue "
+        "to the MediGuide AI application."
+    )
+
+    api_key = st.text_input(
+        "OpenAI API Key",
+        type="password",
+        placeholder="sk-..."
+    )
+
+    st.caption(
+        "Your API key is used to connect MediGuide AI "
+        "to the OpenAI model."
+    )
+
+    if st.button(
+        "Continue →",
+        type="primary",
+        use_container_width=True
+    ):
+
+        if not api_key.strip():
+
+            st.error(
+                "Please enter your OpenAI API key."
+            )
+
+        elif not api_key.startswith("sk-"):
+
+            st.error(
+                "Please enter a valid OpenAI API key."
+            )
+
+        else:
+
+            st.session_state.api_key = api_key.strip()
+
+            st.rerun()
+
+    st.stop()
 
 
 # ============================================================
@@ -405,7 +467,9 @@ if submit:
 
     try:
 
-        chain = create_assessment_chain()
+        chain = create_assessment_chain(
+    st.session_state.api_key
+    )
 
     except Exception as error:
 
